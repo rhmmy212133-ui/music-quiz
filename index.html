@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 來猜歌吧！</title>
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Microsoft JhengHei",sans-serif;
+    text-align:center;
+    padding:40px;
+    background:linear-gradient(135deg,#2c1810,#5c3d2e,#8b5e3c);
+    color:#fff;
+}
+.container{
+    max-width:850px;
+    margin:auto;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(8px);
+    border-radius:25px;
+    padding:40px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+h1{
+    font-size:4rem;
+    margin:0;
+    color:#ffd700;
+    text-shadow:3px 3px 10px rgba(0,0,0,.5);
+}
+button{
+    padding:12px 24px;
+    margin:8px;
+    border:none;
+    border-radius:12px;
+    background:#ffd700;
+    font-size:18px;
+    cursor:pointer;
+}
+button:hover{transform:scale(1.05);}
+input{
+    width:300px;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    font-size:18px;
+    text-align:center;
+}
+#status{font-size:24px;margin-top:25px;min-height:40px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎵 來猜歌吧！</h1>
+<p>高三送舊活動互動遊戲</p>
+
+<p id="songCount"></p>
+
+<button onclick="pickSong()">🎲 來一首</button>
+<button onclick="playPart()">▶️ 開始 / 繼續</button>
+<button onclick="pauseMusic()">⏸️ 暫停</button>
+
+<br><br>
+
+<input id="guessInput" placeholder="輸入歌名">
+<button onclick="checkAnswer()">猜歌</button>
+
+<br><br>
+
+<button onclick="showAnswer()">👀 看答案</button>
+<button onclick="resetGame()">🔄 重設</button>
+
+<div id="status">請先按「來一首」</div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+    "法老.mp3",
+    "唯一.mp3",
+    "漸暗的光.mp3",
+    "篝火旁.mp3",
+    "Nada.mp3"
+];
+
+let remainingSongs=[...songs];
+let currentSong="";
+let answered=false;
+let timer=null;
+
+const audio=document.getElementById("audio");
+updateCount();
+
+function pickSong(){
+    audio.pause();
+    audio.currentTime=0;
+    clearTimeout(timer);
+
+    if(remainingSongs.length===0){
+        status.innerHTML="🎉 所有歌曲已播放完畢！";
+        return;
+    }
+
+    const i=Math.floor(Math.random()*remainingSongs.length);
+    currentSong=remainingSongs.splice(i,1)[0];
+
+    audio.src="songs/"+currentSong;
+    answered=false;
+    guessInput.value="";
+    status.innerHTML="🎵 已選歌，請按開始";
+    updateCount();
+}
+
+function playPart(){
+    if(!currentSong){
+        alert("請先選歌！");
+        return;
+    }
+
+    clearTimeout(timer);
+    audio.play();
+    status.innerHTML="🎼 播放中...";
+
+    timer=setTimeout(()=>{
+        audio.pause();
+        if(!answered){
+            status.innerHTML="⏸️ 已播放30秒，請猜歌！";
+        }
+    },30000);
+}
+
+function pauseMusic(){
+    clearTimeout(timer);
+    audio.pause();
+    status.innerHTML="⏸️ 音樂已暫停";
+}
+
+function checkAnswer(){
+    if(!currentSong) return;
+
+    const guess=guessInput.value.trim().toLowerCase();
+    const answer=currentSong.replace(".mp3","").trim().toLowerCase();
+
+    if(guess===answer){
+        answered=true;
+        audio.pause();
+        status.innerHTML="🎉 答對了！";
+    }else{
+        status.innerHTML="❌ 答錯了，再聽一點吧！";
+    }
+}
+
+function showAnswer(){
+    if(!currentSong) return;
+    audio.pause();
+    status.innerHTML="✅ 正確答案："+currentSong.replace(".mp3","");
+}
+
+function resetGame(){
+    audio.pause();
+    audio.currentTime=0;
+    clearTimeout(timer);
+
+    remainingSongs=[...songs];
+    currentSong="";
+    answered=false;
+    guessInput.value="";
+
+    status.innerHTML="🔄 已重設";
+    updateCount();
+}
+
+function updateCount(){
+    songCount.innerHTML="剩餘歌曲："+remainingSongs.length+" 首";
+}
+</script>
+</body>
+</html>
